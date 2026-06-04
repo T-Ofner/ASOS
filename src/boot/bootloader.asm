@@ -181,9 +181,6 @@ start:
 ; 0x0A = \n -> open new line
 ; 0x00 = \0 -> NULL terminator
 ;
-
-boot_drive: db 0
-
 msg_hw: db 0x0A, 'Hello, World! Welcome to ASOS, V 0.1', 0x0D, 0x0A, 0x00
 msg_cb: db 'Created by Thomas Ofner on 03 June, 2026', 0x0D, 0x0A, 0x00
 
