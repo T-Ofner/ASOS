@@ -39,6 +39,44 @@ ebr_fvl:    db  'DISK       '   ; file volume label, 11 bytes
 ebr_fst:    db  'FAT12   '      ; filesystem type, 8 bytes
 
 
+; disk routines
+; LBA adr -> CHS adr
+; params:
+;   - cx [bits 0-5]     -> sector number
+;   - cx [bits 6-15]    -> cylinder
+;   - dh -> heads
+
+
+lba_to_chs:
+
+    push ax
+    push dx
+
+    xor dx, dx          ; dx = 0
+    div word [bpb_spt]  ; ax = LBA % SPT
+                        ; dx = LBA % SPT
+
+    inc dx              ; dx = LBA % SPT + 1 = sector
+    mov cx, dx          ; cx = sector
+
+    xor dx, dx          ; dx = 0
+    div word [bpb_mgh]  ; ax = (LBA / SPT) / Heads
+                        ; dx = (LBA / SPT) % Heads = head
+
+    mov dh, dl          ; dh = head
+    mov ch, al          ; ch = cylinder (lower 8 bits)
+    shl ah, 6
+    or cl, ah           ; put upper 2 bits of cylinder in cl
+
+    pop ax
+    mov dl, al          ; restore dl
+    pop ax
+    ret
+
+; 17:46
+
+
+
 start:
     jmp main
 
