@@ -11,32 +11,32 @@ bits 16                 ; 16-bit 'real' mode
 ; FAT12 Header
 ;
 
-jmp short start
-nop
+jmp short start            ; jump to start
+nop                        ; no operation
 
 ;
 ; ---- BIOS Parameter Block (bpb) ----
-bpb_oem:    db  'ASOSV0.1'  ; OEM ID, 8 bytes
+bpb_oem:    db  'ASOSv0.1'  ; OEM ID, 8 bytes
 bpb_bps:    dw  512         ; bytes per sector
 bpb_spc:    db  1           ; sectors per cluster
-bpb_rsc:    dw  1           ; reserved sectors
+bpb_rsc:    dw  1           ; reserved sector count
 bpb_fco:    db  2           ; FAT count
 bpb_dec:    dw  0E0h        ; directory entries count
 bpb_tsc:    dw  2880        ; total sector count
 bpb_mdt:    db  0F0h        ; media descriptor type
 bpb_spf:    dw  9           ; sectors per FAT
 bpb_spt:    dw  18          ; sectors per track
-bpb_hdc:    dw  2           ; head count
-bpb_hse:    dd  0           ; hidden sectors
+bpb_mgh:    dw  2           ; magnetic head count
+bpb_hsc:    dd  0           ; hidden sector count
 bpb_lsc:    dd  0           ; large sector count
 
 ; ---- Extended Boot Record (ebr) ----
-ebr_dno:    db  0               ; drive number, 0x00 = floppy, 0x80 = HDD
+ebr_ddn:    db  0               ; disk drive number, 0x00 = floppy, 0x80 = HDD
 ebr_res:    db  0               ; reserved
-ebr_sig:    db  29h             ; extended boot signature
-ebr_vid:    dd  1161            ; volume serial number, 4 bytes
-ebr_vla:    db  'DISK       '   ; volume label, 11 bytes
-ebr_sid:    db  'FAT12   '      ; filesystem type, 8 bytes
+ebr_ebs:    db  29h             ; extended boot signature
+ebr_vsn:    dd  1161            ; volume serial number | volume ID, 4 bytes
+ebr_fvl:    db  'DISK       '   ; file volume label, 11 bytes
+ebr_fst:    db  'FAT12   '      ; filesystem type, 8 bytes
 
 
 start:
@@ -84,10 +84,10 @@ main:
     mov sp, 0x7C00      ; Set Stack Pointer register to program address
 
     ; print messages
-    mov si, msg_hw      ; move the address of msg_hw into si
+    mov si, msg_hw      ; move address of msg_hw into si
     call puts           ; call puts and print msg
 
-    mov si, msg_cb      ; move the address of msg_cb into si
+    mov si, msg_cb      ; move address of msg_cb into si
     call puts           ; call puts and print msg
 
     mov si, rt_chev_03  ; look 2 lines up :)
