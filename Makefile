@@ -1,19 +1,45 @@
+#
+# Created by ich on 03 June 2026
+#
+# Copyright (c) 2026 Thomas C. Ofner
+#
+
 ASM=nasm
+QEMU=qemu-system-i386
 
 SRC_DIR=src
 BUILD_DIR=build
+BIN_DIR=$(BUILD_DIR)/binaries
+IMG_DIR=$(BUILD_DIR)/img
 
-$(BUILD_DIR)/main.bin: $(SRC_DIR)/main.asm
-	$(ASM) $(SRC_DIR)/main.asm -f bin -o $(BUILD_DIR)/main.bin
+BOOTLOADER_SRC=$(SRC_DIR)/boot/bootloader.asm
+BOOTLOADER_BIN=$(BIN_DIR)/bootloader.bin
+FLOPPY_IMG=$(IMG_DIR)/main_floppy.img
 
-.PHONY: all clean run iso run-iso
-all: $(BUILD_DIR)/main.bin
+.PHONY: all bootloader floppy_image run clean always
 
-run: $(BUILD_DIR)/main.bin
-	qemu-system-i386 -drive format=raw,file=$(BUILD_DIR)/main.bin
+all: floppy_image
 
-run-iso: $(BUILD_DIR)/main.iso
-	qemu-system-i386 -cdrom $(BUILD_DIR)/main.iso
+bootloader: $(BOOTLOADER_BIN)
+
+$(BOOTLOADER_BIN): $(BOOTLOADER_SRC) | always
+	$(ASM) $< -f bin -o $@
+
+floppy_image: $(FLOPPY_IMG)
+
+$(FLOPPY_IMG): $(BOOTLOADER_BIN) | always
+	dd if=/dev/zero of=$(FLOPPY_IMG) bs=512 count=2880
+	mkfs.fat -F 12 -n "NBOS" $(FLOPPY_IMG)
+	dd if=$(BOOTLOADER_BIN) of=$(FLOPPY_IMG) conv=notrunc
+
+run: floppy_image
+	$(QEMU) \
+		-drive format=raw,file=$(FLOPPY_IMG),if=floppy \
+		-boot a
+
+always:
+	mkdir -p $(BIN_DIR)
+	mkdir -p $(IMG_DIR)
 
 clean:
-	rm -rf $(BUILD_DIR)/*.bin $(BUILD_DIR)/*.iso $(BUILD_DIR)/iso
+	rm -rf $(BUILD_DIR)
