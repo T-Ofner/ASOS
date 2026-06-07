@@ -9,29 +9,39 @@ QEMU=qemu-system-i386
 
 CORE_DIR=core
 SRC_DIR=$(CORE_DIR)/src
-BUILD_DIR=$(CORE_DIR)/build
+BUILD_DIR=build
 BIN_DIR=$(BUILD_DIR)/bin
 IMG_DIR=$(BUILD_DIR)/img
 
 BOOTLOADER_SRC=$(SRC_DIR)/boot/boot.asm
-BOOTLOADER_BIN=$(BIN_DIR)/boot.bin
-FLOPPY_IMG=$(IMG_DIR)/asos_alpha_floppy.img
+KERNEL_SRC=$(SRC_DIR)/kernel/kernel.asm
 
-.PHONY: all bootloader floppy_image run clean always
+BOOTLOADER_BIN=$(BIN_DIR)/boot.bin
+KERNEL_BIN=$(BIN_DIR)/kernel.bin
+
+FLOPPY_IMG=$(IMG_DIR)/asos_a01_floppy_f12.img
+
+.PHONY: all bootloader kernel floppy_image run clean always
 
 all: floppy_image
 
 bootloader: $(BOOTLOADER_BIN)
 
+kernel: $(KERNEL_BIN)
+
 $(BOOTLOADER_BIN): $(BOOTLOADER_SRC) | always
+	$(ASM) $< -f bin -o $@
+
+$(KERNEL_BIN): $(KERNEL_SRC) | always
 	$(ASM) $< -f bin -o $@
 
 floppy_image: $(FLOPPY_IMG)
 
-$(FLOPPY_IMG): $(BOOTLOADER_BIN) | always
+$(FLOPPY_IMG): $(BOOTLOADER_BIN) $(KERNEL_BIN) | always
 	dd if=/dev/zero of=$(FLOPPY_IMG) bs=512 count=2880
-	mkfs.fat -F 12 -n "NBOS" $(FLOPPY_IMG)
-	dd if=$(BOOTLOADER_BIN) of=$(FLOPPY_IMG) conv=notrunc
+	mkfs.fat -F 12 -n "ASOS" $(FLOPPY_IMG)
+	mcopy -i $(FLOPPY_IMG) $(KERNEL_BIN) ::KERNEL.BIN
+	dd if=$(BOOTLOADER_BIN) of=$(FLOPPY_IMG) bs=512 count=1 conv=notrunc
 
 run: floppy_image
 	$(QEMU) \
