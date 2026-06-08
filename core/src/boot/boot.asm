@@ -4,28 +4,26 @@
 ; Copyright (c) 2026 Thomas C. Ofner
 ;
 
-; Fixme: Split into stage 1 and stage 2
-
 org 0x7C00
 bits 16
 
-jmp short main
+jmp short boot
 nop
 
 ; BIOS Parameter Block
-bpb_oem:    db  'ASOS A01'  ; OEM identifier, 8 bytes
-bpb_bps:    dw  512         ; bytes per sector
-bpb_spc:    db  1           ; sectors per cluster
-bpb_rsc:    dw  1           ; reserved sector count
-bpb_fsc:    db  2           ; FAT sector count
-bpb_dec:    dw  0E0h        ; (root) directory entry count
-bpb_tsc:    dw  2880        ; total sector count
-bpb_mdt:    db  0F0h        ; media descriptor type
-bpb_spf:    dw  9           ; sectors per FAT
-bpb_spt:    dw  18          ; sectors per track
-bpb_mhc:    dw  2           ; magnetic head count
-bpb_hsc:    dd  0           ; hidden sector count
-bpb_lsc:    dd  0           ; large sector count
+bpb_oem:    db  'ASOS A01'      ; OEM identifier, 8 bytes
+bpb_bps:    dw  512             ; bytes per sector
+bpb_spc:    db  1               ; sectors per cluster
+bpb_rsc:    dw  1               ; reserved sector count
+bpb_fsc:    db  2               ; FAT sector count
+bpb_dec:    dw  0E0h            ; (root) directory entry count
+bpb_tsc:    dw  2880            ; total sector count
+bpb_mdt:    db  0F0h            ; media descriptor type
+bpb_spf:    dw  9               ; sectors per FAT
+bpb_spt:    dw  18              ; sectors per track
+bpb_mhc:    dw  2               ; magnetic head count
+bpb_hsc:    dd  0               ; hidden sector count
+bpb_lsc:    dd  0               ; large sector count
 
 ; Extended Boot Record
 ebr_bdn:    db  0               ; BIOS drive number: 0x00 = floppy, 0x80 = HDD
@@ -35,7 +33,7 @@ ebr_vsn:    dd  0x1161          ; volume serial number
 ebr_dvl:    db  'DISK0      '   ; disk volume label, 11 bytes
 ebr_fst:    db  'FAT12   '      ; filesystem type, 8 bytes
 
-main:
+boot:
 
     cli
 
@@ -49,38 +47,27 @@ main:
 
     sti
 
+    mov si, bootmsg
+    call puts
+
     mov [ebr_bdn], dl
 
-;
-;==================================================
-;
-
-    mov ax, 1
+    mov ax, 33
     mov cx, 1
     mov bx, 0x7E00
     call disk_read
 
-    mov si, bootmsg
-    call puts
+    cmp byte [0x7E00], 'S'
+    jne stage2_error
+    cmp byte [0x7E01], 'T'
+    jne stage2_error
+    cmp byte [0x7E02], '2'
+    jne stage2_error
 
-    mov si, msg_findKernel
-    call puts
+    ;mov si, msg_st2Pass
+    ;call puts
 
-    mov si, msg_foundKernel
-    call puts
-
-
-
-;
-;==================================================
-;
-
-    jmp .halt
-
-    .halt:
-        cli
-        hlt
-        jmp .halt
+    jmp 0x0000:0x7E03
 
 puts:
 
@@ -89,6 +76,7 @@ puts:
     push bx
 
     .loop:
+
         lodsb
         or al, al
         jz .done
@@ -119,16 +107,17 @@ disk_read:
     push di
 
     push cx
-    call lba_to_chs
+    call lba_chs
     pop ax
 
     mov ah, 0x2
-    mov di, 3
+    mov di, 0x3
 
     .retry:
 
         pusha
 
+        mov dl, [ebr_bdn]
         stc
         int 13h
         jnc .done
@@ -141,7 +130,7 @@ disk_read:
         jnz .retry
 
     .read_fail:
-        jmp floppy_error
+        jmp readErr
 
 
     .done:
@@ -160,7 +149,7 @@ disk_reset:
 
     pusha
 
-    mov ah, 0
+    mov ah, 0x0
     mov dl, [ebr_bdn]
     stc
     int 13h
@@ -172,10 +161,10 @@ disk_reset:
 
     .fail:
         popa
-        jmp floppy_error
+        jmp readErr
 
 
-lba_to_chs:
+lba_chs:
 
     push ax
     push bx
@@ -202,33 +191,36 @@ lba_to_chs:
 
 press_to_reboot:
 
-    mov si, msg_pressToReboot
+    mov si, msg_reboot
     call puts
 
     mov ah, 0
     int 16h
     jmp 0xFFFF:0x0000
 
-floppy_error:
+readErr:
 
-    mov si, err_floppyRead
+    mov si, err_read
+    call puts
+    jmp press_to_reboot
+
+stage2_error:
+
+    mov si, err_st2Inval
     call puts
     jmp press_to_reboot
 
 
+bootmsg:            db 0x0A, 'Hello, World! Welcome to ASOS A01!', 0x0D, 0x0A, 'Copyright (c) 2026, Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x00
 
-bootmsg: db 0x0D, 0x0A, 'Hello, World! Welcome to ASOS A01!', 0x0D, 0x0A, 'Copyright (c) 2026 Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x00
+msg_reboot:         db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
 
-msg_findKernel:     db '[BOOTLOADER] -> LOOKING FOR:    KERNEL.BIN', 0x0D, 0x0A, 0x00
-msg_foundKernel:    db '[BOOTLOADER] -> FOUND:          KERNEL.BIN', 0x0D, 0x0A, 0x00
+;msg_st2Pass:        db 0x0A, '[BOOT.BIN] -> SUCCESS:        STAGE 2 SIGNATURE: PASS', 0x0D, 0x0A, 0x00
 
-msg_pressToReboot:  db 'Press any key to reboot.', 0x0D, 0x0A, 0x00
+err_st2Inval:       db 0x0A, '[BOOT.BIN] -> ERROR:          STAGE 2 SIGNATURE: FAIL', 0x0D, 0x0A, 0x00
 
-err_kernelNotFound: db '[BOOTLOADER] -> ERROR:          FAILED TO FIND KERNEL.BIN', 0x0D, 0x0A, 0x00
-err_kernelInit:     db '[BOOTLOADER] -> ERROR:          FAILED TO INIT KERNEL.BIN', 0x0D, 0x0A, 0x00
-
-err_floppyRead:     db 0x0D, 0x0A, '[BOOTLOADER] -> ERROR:          FAILED TO READ FROM DISK', 0x0D, 0x0A, 0x00
+err_read:           db 0x0A, '[BOOT.BIN] -> ERROR:          DISK READ FAILED', 0x0D, 0x0A, 0x00
 
 
-;times 510-($-$$) db 0
+times 510-($-$$) db 0
 dw 0AA55h
