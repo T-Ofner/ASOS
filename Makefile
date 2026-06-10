@@ -46,10 +46,10 @@ floppy_image: $(FLOPPY_IMG)
 
 $(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(KERNEL_BIN) | always
 	dd if=/dev/zero of=$(FLOPPY_IMG) bs=512 count=2880
-	mkfs.fat -F 12 -n "ASOS" $(FLOPPY_IMG)
-	mcopy -i $(FLOPPY_IMG) $(KERNEL_BIN) ::KERNEL.BIN
+	mkfs.fat -F 12 -R 8 -n "ASOS" $(FLOPPY_IMG)
 	dd if=$(BOOT_BIN) of=$(FLOPPY_IMG) bs=512 count=1 conv=notrunc
-	dd if=$(LOADER_BIN) of=$(FLOPPY_IMG) bs=512 seek=33 conv=notrunc
+	dd if=$(LOADER_BIN) of=$(FLOPPY_IMG) bs=512 seek=1 conv=notrunc
+	mcopy -i $(FLOPPY_IMG) $(KERNEL_BIN) ::KERNEL.BIN
 
 run: floppy_image
 	$(QEMU) \

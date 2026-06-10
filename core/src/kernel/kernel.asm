@@ -4,31 +4,35 @@
 ; Copyright (c) 2026 Thomas C. Ofner
 ;
 
-org 0x7E00
+org 0x0000
 bits 16
 
- cli
+db "KERN"
 
-     mov ax, 0
+main:
 
-     mov ds, ax
-     mov es, ax
+    cli
 
-     mov ss, ax
-     mov sp, 0x7C00
+    mov ax, 0x1000
 
-     sti
+    mov ds, ax
+    mov es, ax
+
+    mov ss, ax
+    mov sp, 0xFFFE
+
+    sti
+    cld
+
+
+    mov si, msg_ki
+    call puts
 
 
 
-     mov si, msg_ki
-     call puts
+    jmp .halt
 
-
-
-     jmp .halt
-
-     .halt:
+    .halt:
         cli
         hlt
         jmp .halt
@@ -56,4 +60,4 @@ puts:
         pop si
         ret
 
-msg_ki: db '[KERNEL] -> KERNEL INIT START', 0x0D, 0x0A, 0x00
+msg_ki: db '[KERNEL.BIN]  -> INITIALIZING KERNEL.BIN', 0x0D, 0x0A, 0x00

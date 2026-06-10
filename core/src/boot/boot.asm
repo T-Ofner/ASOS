@@ -7,14 +7,14 @@
 org 0x7C00
 bits 16
 
-jmp short boot
+jmp short main
 nop
 
 ; BIOS Parameter Block
 bpb_oem:    db  'ASOS A01'      ; OEM identifier, 8 bytes
 bpb_bps:    dw  512             ; bytes per sector
 bpb_spc:    db  1               ; sectors per cluster
-bpb_rsc:    dw  1               ; reserved sector count
+bpb_rsc:    dw  8              ; reserved sector count
 bpb_fsc:    db  2               ; FAT sector count
 bpb_dec:    dw  0E0h            ; (root) directory entry count
 bpb_tsc:    dw  2880            ; total sector count
@@ -33,11 +33,13 @@ ebr_vsn:    dd  0x1161          ; volume serial number
 ebr_dvl:    db  'DISK0      '   ; disk volume label, 11 bytes
 ebr_fst:    db  'FAT12   '      ; filesystem type, 8 bytes
 
-boot:
+db 'ST01'
+
+main:
 
     cli
 
-    mov ax, 0
+    xor ax, ax
 
     mov ds, ax
     mov es, ax
@@ -46,34 +48,27 @@ boot:
     mov sp, 0x7C00
 
     sti
+    cld
 
     mov si, bootmsg
     call puts
 
     mov [ebr_bdn], dl
 
-    mov ax, 33
+    mov ax, 1
     mov cx, 1
     mov bx, 0x7E00
-    call disk_read
+    call read
 
-    cmp byte [0x7E00], 'S'
-    jne stage2_error
-    cmp byte [0x7E01], 'T'
-    jne stage2_error
-    cmp byte [0x7E02], '2'
-    jne stage2_error
+    cmp dword [0x7E00], 'ST02'
+    jne st2_SigInval
 
-    ;mov si, msg_st2Pass
-    ;call puts
+    mov si, msg_st2_sig_PASS
+    call puts
 
     jmp 0x0000:0x7E03
 
 puts:
-
-    push si
-    push ax
-    push bx
 
     .loop:
 
@@ -88,30 +83,16 @@ puts:
         jmp .loop
 
     .done:
-        pop bx
-        pop ax
-        pop si
         ret
 
-; disk routines
-; ax: LBA address
-; cl: n of sectors to read (0 < n < 129 = 128 sectors max)
-; dl: drive number
-; es:bx: mem address where to store read data
-disk_read:
-
-    push ax
-    push bx
-    push cx
-    push dx
-    push di
+read:
 
     push cx
-    call lba_chs
+    call lba_to_chs
     pop ax
 
-    mov ah, 0x2
-    mov di, 0x3
+    mov ah, 2
+    mov di, 3
 
     .retry:
 
@@ -123,33 +104,23 @@ disk_read:
         jnc .done
 
         popa
-        call disk_reset
+        call diskReset
 
         dec di
-        test di, di
         jnz .retry
 
-    .read_fail:
-        jmp readErr
-
+    .readFail:
+        jmp diskError
 
     .done:
 
         popa
-
-        pop di
-        pop dx
-        pop cx
-        pop bx
-        pop ax
-
         ret
 
-disk_reset:
+diskReset:
 
     pusha
-
-    mov ah, 0x0
+    mov ah, 0
     mov dl, [ebr_bdn]
     stc
     int 13h
@@ -160,67 +131,61 @@ disk_reset:
     ret
 
     .fail:
+
         popa
-        jmp readErr
+        jmp diskError
 
-
-lba_chs:
+lba_to_chs:
 
     push ax
-    push bx
 
     xor dx, dx
-    div word [bpb_spt]      ; dx:ax (0000:LBA_ADR) / Sectors Per Track (18) = dx
+    div word [bpb_spt]
     inc dx
     mov cl, dl
 
     xor dx, dx
-    div word [bpb_mhc]      ; ax = (LBA_ADR / SPT) / MHC -> cylinder; dx = (LBA / SPT) % MHC -> head
+    div word [bpb_mhc]
 
-    mov dh, dl              ; dl = head, BIOS expects it in dh
-    mov ch, al              ; al = cylinders according to BIOS
+    mov dh, dl
+    mov ch, al
     shl ah, 6
-    or cl, ah               ; merge cl and al
+    or cl, ah
 
     mov dl, [ebr_bdn]
-
-    pop bx
     pop ax
-
     ret
 
-press_to_reboot:
+pressToReboot:
 
-    mov si, msg_reboot
+    mov si, msg_pressToReboot
     call puts
 
     mov ah, 0
     int 16h
+
     jmp 0xFFFF:0x0000
 
-readErr:
+diskError:
 
-    mov si, err_read
+    mov si, err_diskError
     call puts
-    jmp press_to_reboot
 
-stage2_error:
+    jmp pressToReboot
 
-    mov si, err_st2Inval
+st2_SigInval:
+
+    mov si, err_st2_SigInval
     call puts
-    jmp press_to_reboot
 
+    jmp pressToReboot
 
-bootmsg:            db 0x0A, 'Hello, World! Welcome to ASOS A01!', 0x0D, 0x0A, 'Copyright (c) 2026, Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x00
+bootmsg:            db 0x0A, 'Hello, World! Welcome to ASOS A01!', 0x0D, 0x0A, 'Copyright (c) 2026, Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x0D, 0x0A, 0x00
+msg_pressToReboot:  db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
 
-msg_reboot:         db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
-
-;msg_st2Pass:        db 0x0A, '[BOOT.BIN] -> SUCCESS:        STAGE 2 SIGNATURE: PASS', 0x0D, 0x0A, 0x00
-
-err_st2Inval:       db 0x0A, '[BOOT.BIN] -> ERROR:          STAGE 2 SIGNATURE: FAIL', 0x0D, 0x0A, 0x00
-
-err_read:           db 0x0A, '[BOOT.BIN] -> ERROR:          DISK READ FAILED', 0x0D, 0x0A, 0x00
-
+msg_st2_sig_PASS:   db '[BOOT.BIN]    -> FOUND LOADER.BIN', 0x0D, 0x0A, 0x00
+err_diskError:      db '[BOOT.BIN]    -> ERROR: 0x0001h DISK ERROR', 0x0D, 0x0A, 0x00
+err_st2_SigInval:   db '[BOOT.BIN]    -> ERROR: 0x0002h STAGE 2 SIGNATURE INVALID', 0x0D, 0x0A, 0x00
 
 times 510-($-$$) db 0
 dw 0AA55h
