@@ -30,7 +30,7 @@ ebr_bdn:    db  0               ; BIOS drive number: 0x00 = floppy, 0x80 = HDD
 ebr_res:    db  0               ; reserved
 ebr_ebs:    db  29h             ; extended boot signature
 ebr_vsn:    dd  0x1161          ; volume serial number
-ebr_dvl:    db  'DISK0      '   ; disk volume label, 11 bytes
+ebr_dvl:    db  'ASOS       '   ; disk volume label, 11 bytes
 ebr_fst:    db  'FAT12   '      ; filesystem type, 8 bytes
 
 db 'ST01'
@@ -50,10 +50,10 @@ main:
     sti
     cld
 
+    mov [ebr_bdn], dl
+
     mov si, bootmsg
     call puts
-
-    mov [ebr_bdn], dl
 
     mov ax, 1
     mov cx, 1
@@ -66,7 +66,7 @@ main:
     mov si, msg_st2_sig_PASS
     call puts
 
-    jmp 0x0000:0x7E03
+    jmp 0x0000:0x7E04
 
 puts:
 

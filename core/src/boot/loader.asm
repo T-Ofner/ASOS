@@ -24,8 +24,9 @@ main:
 
     mov ds, ax
 
+    mov ax, 0x9000
     mov ss, ax
-    mov sp, 0x7E00
+    mov sp, 0xFFFF
 
     sti
     cld
@@ -41,7 +42,7 @@ main:
     mov cx, 1
     call read
 
-    jmp 0x1000:0x0000
+    jmp 0x1000:0x0004
 
 puts:
 
