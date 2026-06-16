@@ -9,11 +9,8 @@ bits 16
 
 db 'ST02'
 
-; BIOS Parameter Block references from BOOT.BIN
 bpb_spt:    equ 0x7C18          ; sectors per track
 bpb_mhc:    equ 0x7C1A          ; magnetic head count
-
-; Extended Boot Record references from BOOT.BIN
 ebr_bdn:    equ 0x7C24          ; BIOS drive number: 0x00 = floppy, 0x80 = HDD
 
 main:
@@ -38,11 +35,11 @@ main:
     mov es, ax
     xor bx, bx
 
-    mov ax, 40
+    mov ax, 34
     mov cx, 1
     call read
 
-    jmp 0x1000:0x0004
+    jmp 0x1000:0x0000
 
 puts:
 
@@ -162,8 +159,7 @@ diskError:
 
     jmp pressToReboot
 
-loadermsg:          db '[LOADER.BIN]  -> INITIALIZING LOADER.BIN', 0x0D, 0x0A, 0x00
+loadermsg:          db '[LOADER.BIN]  -> LOADING KERNEL.BIN', 0x0D, 0x0A, 0x00
 msg_pressToReboot:  db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
 
-err_diskError:      db '[LOADER.BIN]  -> ERROR: 0x0001h DISK ERROR', 0x0D, 0x0A, 0x00
-err_kernelNotFound: db '[LOADER.BIN]  -> ERROR: 0x0002h KERNEL.BIN NOT FOUND', 0x0D, 0x0A, 0x00
+err_diskError:      db '[LOADER.BIN]  -> ERROR: DISK ERROR', 0x0D, 0x0A, 0x00

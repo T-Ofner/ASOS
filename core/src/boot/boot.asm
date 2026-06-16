@@ -14,7 +14,7 @@ nop
 bpb_oem:    db  'ASOS A01'      ; OEM identifier, 8 bytes
 bpb_bps:    dw  512             ; bytes per sector
 bpb_spc:    db  1               ; sectors per cluster
-bpb_rsc:    dw  8              ; reserved sector count
+bpb_rsc:    dw  2               ; reserved sector count
 bpb_fsc:    db  2               ; FAT sector count
 bpb_dec:    dw  0E0h            ; (root) directory entry count
 bpb_tsc:    dw  2880            ; total sector count
@@ -183,9 +183,9 @@ st2_SigInval:
 bootmsg:            db 0x0A, 'Hello, World! Welcome to ASOS A01!', 0x0D, 0x0A, 'Copyright (c) 2026, Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x0D, 0x0A, 0x00
 msg_pressToReboot:  db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
 
-msg_st2_sig_PASS:   db '[BOOT.BIN]    -> FOUND LOADER.BIN', 0x0D, 0x0A, 0x00
-err_diskError:      db '[BOOT.BIN]    -> ERROR: 0x0001h DISK ERROR', 0x0D, 0x0A, 0x00
-err_st2_SigInval:   db '[BOOT.BIN]    -> ERROR: 0x0002h STAGE 2 SIGNATURE INVALID', 0x0D, 0x0A, 0x00
+msg_st2_sig_PASS:   db '[BOOT.BIN]    -> LOADING LOADER.BIN', 0x0D, 0x0A, 0x00
+err_diskError:      db '[BOOT.BIN]    -> ERROR: DISK ERROR', 0x0D, 0x0A, 0x00
+err_st2_SigInval:   db '[BOOT.BIN]    -> ERROR: STAGE 2 SIGNATURE INVALID', 0x0D, 0x0A, 0x00
 
 times 510-($-$$) db 0
 dw 0AA55h
