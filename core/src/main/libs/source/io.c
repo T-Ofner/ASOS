@@ -15,9 +15,3 @@ void putstr(const char* str) {
         str++;
     }
 }
-
-char getchr(void) {
-    char chr;
-    chr = x86_Keyboard_ReadKey();
-    return chr;
-}
