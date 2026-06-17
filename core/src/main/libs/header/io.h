@@ -7,3 +7,4 @@
 void putchr(char chr);
 void putstr(const char* str);
 
+char getchr(void);

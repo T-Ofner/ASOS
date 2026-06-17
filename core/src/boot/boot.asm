@@ -11,7 +11,7 @@ jmp short main
 nop
 
 ; BIOS Parameter Block
-bpb_oem:    db  'ASOS A01'      ; OEM identifier, 8 bytes
+bpb_oem:    db  'ASOS A02'      ; OEM identifier, 8 bytes
 bpb_bps:    dw  512             ; bytes per sector
 bpb_spc:    db  1               ; sectors per cluster
 bpb_rsc:    dw  2               ; reserved sector count
@@ -180,7 +180,7 @@ st2_SigInval:
 
     jmp pressToReboot
 
-bootmsg:            db 0x0A, 'Hello, World! Welcome to ASOS A01!', 0x0D, 0x0A, 'Copyright (c) 2026, Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x0D, 0x0A, 0x00
+bootmsg:            db 0x0A, 'Hello, World! Welcome to ASOS A02!', 0x0D, 0x0A, 'Copyright (c) 2026, Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x0D, 0x0A, 0x00
 msg_pressToReboot:  db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
 
 msg_st2_sig_PASS:   db '[BOOT.BIN]    -> LOADER.BIN ST02 SIGNATURE: VALID', 0x0D, 0x0A, 0x00

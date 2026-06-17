@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Jun 15 2026 05:50:08 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/06/17 19:05:21
+Created on:       26/06/17 22:39:40
 Executable Image: build/bin/kernel.bin
 creating a RAW Binary Image executable
 
@@ -13,7 +13,7 @@ creating a RAW Binary Image executable
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          000000aa             00000030
+DGROUP                          000004a6             0000016e
 
 
 
@@ -25,12 +25,12 @@ Segment                Class          Group          Address         Size
 =======                =====          =====          =======         ====
 
 _ENTRY                                AUTO           00000000        00000017
-_TEXT                                 AUTO           00000017        00000013
-_TEXT                  CODE           AUTO           0000002a        0000007f
-CONST                  DATA           DGROUP         000000aa        0000002b
-CONST2                 DATA           DGROUP         000000d6        00000000
-_DATA                  DATA           DGROUP         000000d6        00000002
-_BSS                   BSS            DGROUP         000000d8        00000002
+_TEXT                                 AUTO           00000017        00000018
+_TEXT                  CODE           AUTO           0000002f        00000476
+CONST                  DATA           DGROUP         000004a6        0000014e
+CONST2                 DATA           DGROUP         000005f4        00000000
+_DATA                  DATA           DGROUP         000005f4        0000001e
+_BSS                   BSS            DGROUP         00000612        00000002
 
 
                         +----------------+
@@ -47,13 +47,36 @@ Module: build/obj/main/kernel/entry.obj(build/obj/main/kernel/entry.obj)
 00000000       _start
 Module: build/obj/main/libs/source/x86.obj(build/obj/main/libs/source/x86.obj)
 00000017       _x86_Video_CharTTY
+0000002a       _x86_Keyboard_ReadKey
+Module: build/obj/main/commands/fs/cd.obj(build/obj/main/commands/fs/cd.obj)
+0000002f       command_cd_
+Module: build/obj/main/commands/fs/ls.obj(build/obj/main/commands/fs/ls.obj)
+0000004d       command_ls_
+Module: build/obj/main/commands/fs/mkdir.obj(build/obj/main/commands/fs/mkdir.obj)
+0000006b       command_mkdir_
+Module: build/obj/main/commands/fs/rm.obj(build/obj/main/commands/fs/rm.obj)
+00000089       command_rm_
+Module: build/obj/main/commands/misc/7_1.obj(build/obj/main/commands/misc/7_1.obj)
+000000a7       command_7_1_
+Module: build/obj/main/commands/misc/linke.obj(build/obj/main/commands/misc/linke.obj)
+000000c5       command_linke_
+Module: build/obj/main/commands/misc/weidel.obj(build/obj/main/commands/misc/weidel.obj)
+000000e3       command_weidel_
 Module: build/obj/main/kernel/kernel.obj(build/obj/main/kernel/kernel.obj)
-0000002a       _cstart_
-000000d6+      _kernelInit
-000000d8+      _g_bootDrive
+00000101       _cstart_
+000005f4+      _kernelInit
+00000612+      _g_bootDrive
 Module: build/obj/main/libs/source/io.obj(build/obj/main/libs/source/io.obj)
-0000004a+      putchr_
-00000071       putstr_
+00000124       putchr_
+0000014b       putstr_
+00000183       getchr_
+Module: build/obj/main/libs/source/str.obj(build/obj/main/libs/source/str.obj)
+000001a7+      strcmp_
+0000020b       strequ_
+Module: build/obj/main/shell/source/command.obj(build/obj/main/shell/source/command.obj)
+000002c4       command_execute_
+Module: build/obj/main/shell/source/shell.obj(build/obj/main/shell/source/shell.obj)
+00000476       shellInit_
 Warning! W1014: stack segment not found
 
 
@@ -62,6 +85,6 @@ Warning! W1014: stack segment not found
                         +-----------------------+
 
 Stack size:  1000 (4096.)
-Memory size:  00da (218.)
+Memory size:  0614 (1556.)
 Entry point address: 00000000
-Link time: 00:00.97
+Link time: 00:00.18
