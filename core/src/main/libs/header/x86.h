@@ -1,0 +1,8 @@
+//
+// Created by ich on 17 Jun 2026.
+//
+
+#pragma once
+#include "../header/dt.h"
+
+void __cdecl x86_Video_CharTTY(char chr, uint8_t page);

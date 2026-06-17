@@ -36,7 +36,7 @@ main:
     xor bx, bx
 
     mov ax, 34
-    mov cx, 1
+    mov cx, 32
     call read
 
     jmp 0x1000:0x0000

@@ -11,7 +11,7 @@ CC16?=/home/ich/opt/watcom/binl64/wcc
 LD16?=/home/ich/opt/watcom/binl64/wlink
 
 ASMFLAGS16?=-f obj
-CFLAGS16?=-0 -d3 -s -wx -ms -zl -zq
+CFLAGS16?=-0 -d3 -s -ms -zl -zq
 
 CORE_DIR=core
 SRC_DIR=$(CORE_DIR)/src
@@ -22,15 +22,19 @@ OBJ_DIR=$(BUILD_DIR)/obj
 
 BOOT_DIR=$(SRC_DIR)/boot
 MAIN_DIR=$(SRC_DIR)/main
+KERNEL_DIR=$(MAIN_DIR)/kernel
 
 BOOT_SRC=$(BOOT_DIR)/boot.asm
 LOADER_SRC=$(BOOT_DIR)/loader.asm
 
-ENTRY_SRC=$(MAIN_DIR)/entry.asm
-ENTRY_OBJ=$(OBJ_DIR)/main/entry.obj
+ENTRY_SRC=$(KERNEL_DIR)/entry.asm
+ENTRY_OBJ=$(OBJ_DIR)/main/kernel/entry.obj
 
-MAIN_C_SRC=$(shell find $(MAIN_DIR) -name '*.c')
-MAIN_ASM_SRC=$(filter-out $(ENTRY_SRC),$(shell find $(MAIN_DIR) -name '*.asm'))
+HEADER_DIRS=$(shell find $(MAIN_DIR) -type d -name header)
+INCLUDE_FLAGS=$(foreach dir,$(HEADER_DIRS),-i=$(dir))
+
+MAIN_C_SRC=$(shell find $(MAIN_DIR) -type f -name '*.c' | sort)
+MAIN_ASM_SRC=$(filter-out $(ENTRY_SRC),$(shell find $(MAIN_DIR) -type f -name '*.asm' | sort))
 
 MAIN_C_OBJ=$(patsubst $(MAIN_DIR)/%.c,$(OBJ_DIR)/main/%.obj,$(MAIN_C_SRC))
 MAIN_ASM_OBJ=$(patsubst $(MAIN_DIR)/%.asm,$(OBJ_DIR)/main/%.obj,$(MAIN_ASM_SRC))
@@ -41,9 +45,11 @@ BOOT_BIN=$(BIN_DIR)/boot.bin
 LOADER_BIN=$(BIN_DIR)/loader.bin
 KERNEL_BIN=$(BIN_DIR)/kernel.bin
 
-FLOPPY_IMG=$(IMG_DIR)/asos_a01_floppy_b16_fat12.img
+LINKER_SCRIPT=$(KERNEL_DIR)/linker.lnk
 
-.PHONY: all boot loader kernel floppy_image gui cli wtli clean always
+FLOPPY_IMG=$(IMG_DIR)/asos_a02_floppy_b16_fat12.img
+
+.PHONY: all boot loader kernel floppy_image gui cli wtli clean dirs
 
 all: floppy_image
 
@@ -53,26 +59,26 @@ loader: $(LOADER_BIN)
 
 kernel: $(KERNEL_BIN)
 
-$(BOOT_BIN): $(BOOT_SRC) | always
-	$(ASM) $< -f bin -o $@
+$(BOOT_BIN): $(BOOT_SRC) | dirs
+	$(ASM) -f bin $< -o $@
 
-$(LOADER_BIN): $(LOADER_SRC) | always
-	$(ASM) $< -f bin -o $@
+$(LOADER_BIN): $(LOADER_SRC) | dirs
+	$(ASM) -f bin $< -o $@
 
-$(KERNEL_BIN): $(MAIN_OBJ) | always
-	$(LD16) NAME $@ FILE \{ $(MAIN_OBJ) \} @$(MAIN_DIR)/linker.lnk
+$(KERNEL_BIN): $(MAIN_OBJ) $(LINKER_SCRIPT) | dirs
+	$(LD16) NAME $@ @$(LINKER_SCRIPT) FILE $(ENTRY_OBJ) FILE { $(MAIN_ASM_OBJ) $(MAIN_C_OBJ) }
 
-$(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.c | always
+$(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.c | dirs
 	mkdir -p $(dir $@)
-	$(CC16) $(CFLAGS16) -fo=$@ $<
+	$(CC16) $(CFLAGS16) $(INCLUDE_FLAGS) -fo=$@ $<
 
-$(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.asm | always
+$(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.asm | dirs
 	mkdir -p $(dir $@)
-	$(ASM) $(ASMFLAGS16) -o $@ $<
+	$(ASM) $(ASMFLAGS16) $< -o $@
 
 floppy_image: $(FLOPPY_IMG)
 
-$(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(KERNEL_BIN) | always
+$(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(KERNEL_BIN) | dirs
 	dd if=/dev/zero of=$(FLOPPY_IMG) bs=512 count=2880
 	mkfs.fat -F 12 -R 2 -n "ASOS" $(FLOPPY_IMG)
 	dd if=$(BOOT_BIN) of=$(FLOPPY_IMG) bs=512 count=1 conv=notrunc
@@ -97,7 +103,7 @@ wtli: floppy_image
 		-boot a \
 		-nographic -serial mon:stdio
 
-always:
+dirs:
 	mkdir -p $(BIN_DIR)
 	mkdir -p $(IMG_DIR)
 	mkdir -p $(OBJ_DIR)

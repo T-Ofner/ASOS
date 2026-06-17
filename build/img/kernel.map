@@ -1,0 +1,67 @@
+Open Watcom Linker Version 2.0 beta Jun 15 2026 05:50:08 (64-bit)
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/06/17 19:05:21
+Executable Image: build/bin/kernel.bin
+creating a RAW Binary Image executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          000000aa             00000030
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_ENTRY                                AUTO           00000000        00000017
+_TEXT                                 AUTO           00000017        00000013
+_TEXT                  CODE           AUTO           0000002a        0000007f
+CONST                  DATA           DGROUP         000000aa        0000002b
+CONST2                 DATA           DGROUP         000000d6        00000000
+_DATA                  DATA           DGROUP         000000d6        00000002
+_BSS                   BSS            DGROUP         000000d8        00000002
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: build/obj/main/kernel/entry.obj(build/obj/main/kernel/entry.obj)
+00000000       _start
+Module: build/obj/main/libs/source/x86.obj(build/obj/main/libs/source/x86.obj)
+00000017       _x86_Video_CharTTY
+Module: build/obj/main/kernel/kernel.obj(build/obj/main/kernel/kernel.obj)
+0000002a       _cstart_
+000000d6+      _kernelInit
+000000d8+      _g_bootDrive
+Module: build/obj/main/libs/source/io.obj(build/obj/main/libs/source/io.obj)
+0000004a+      putchr_
+00000071       putstr_
+Warning! W1014: stack segment not found
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  1000 (4096.)
+Memory size:  00da (218.)
+Entry point address: 00000000
+Link time: 00:00.97

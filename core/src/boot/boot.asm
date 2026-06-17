@@ -183,9 +183,10 @@ st2_SigInval:
 bootmsg:            db 0x0A, 'Hello, World! Welcome to ASOS A01!', 0x0D, 0x0A, 'Copyright (c) 2026, Thomas C. Ofner', 0x0D, 0x0A, 0x0D, 0x0A, 0x0D, 0x0A, 0x00
 msg_pressToReboot:  db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
 
-msg_st2_sig_PASS:   db '[BOOT.BIN]    -> LOADING LOADER.BIN', 0x0D, 0x0A, 0x00
+msg_st2_sig_PASS:   db '[BOOT.BIN]    -> LOADER.BIN ST02 SIGNATURE: VALID', 0x0D, 0x0A, 0x00
+err_st2_SigInval:   db '[BOOT.BIN]    -> ERROR: ST02 SIGNATURE: INVALID', 0x0D, 0x0A, 0x00
 err_diskError:      db '[BOOT.BIN]    -> ERROR: DISK ERROR', 0x0D, 0x0A, 0x00
-err_st2_SigInval:   db '[BOOT.BIN]    -> ERROR: STAGE 2 SIGNATURE INVALID', 0x0D, 0x0A, 0x00
+
 
 times 510-($-$$) db 0
 dw 0AA55h
