@@ -7,7 +7,6 @@ bits 16
 section _TEXT class CODE
 
 global _x86_Video_CharTTY
-global _x86_Keyboard_ReadKey
 
 _x86_Video_CharTTY:
 
@@ -26,10 +25,4 @@ _x86_Video_CharTTY:
 
     mov sp, bp
     pop bp
-    ret
-
-_x86_Keyboard_ReadKey:
-
-    mov ah, 00h
-    int 16h
     ret
