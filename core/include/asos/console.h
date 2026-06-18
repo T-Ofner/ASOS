@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "../header/types.h"
+#include "asos/types.h"
 
 void putchr(char chr);
 void putstr(const char* str);

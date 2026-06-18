@@ -14,32 +14,37 @@ ASMFLAGS16?=-f obj
 CFLAGS16?=-0 -d3 -s -ms -zl -zq
 
 CORE_DIR=core
-SRC_DIR=$(CORE_DIR)/src
 BUILD_DIR=build
 BIN_DIR=$(BUILD_DIR)/bin
 IMG_DIR=$(BUILD_DIR)/img
 OBJ_DIR=$(BUILD_DIR)/obj
 
-BOOT_DIR=$(SRC_DIR)/boot
-MAIN_DIR=$(SRC_DIR)/main
-KERNEL_DIR=$(MAIN_DIR)/kernel
+BOOT_DIR=$(CORE_DIR)/src/boot
+KERNEL_DIR=$(CORE_DIR)/src/kernel
+ARCH_DIR=$(CORE_DIR)/src/arch
+COMMANDS_DIR=$(CORE_DIR)/commands
+CONSOLE_DIR=$(CORE_DIR)/console
+FS_DIR=$(CORE_DIR)/fs
+LIB_DIR=$(CORE_DIR)/lib
+SHELL_DIR=$(CORE_DIR)/shell
+INCLUDE_DIR=$(CORE_DIR)/include
 
 BOOT_SRC=$(BOOT_DIR)/boot.asm
 LOADER_SRC=$(BOOT_DIR)/loader.asm
 
 ENTRY_SRC=$(KERNEL_DIR)/entry.asm
-ENTRY_OBJ=$(OBJ_DIR)/main/kernel/entry.obj
+ENTRY_OBJ=$(OBJ_DIR)/core/src/kernel/entry.obj
 
-HEADER_DIRS=$(shell find $(MAIN_DIR) -type d -name header)
-INCLUDE_FLAGS=$(foreach dir,$(HEADER_DIRS),-i=$(dir))
+INCLUDE_FLAGS=-i=$(INCLUDE_DIR)
 
-MAIN_C_SRC=$(shell find $(MAIN_DIR) -type f -name '*.c' | sort)
-MAIN_ASM_SRC=$(filter-out $(ENTRY_SRC),$(shell find $(MAIN_DIR) -type f -name '*.asm' | sort))
+KERNEL_SRC_DIRS=$(COMMANDS_DIR) $(CONSOLE_DIR) $(FS_DIR) $(LIB_DIR) $(SHELL_DIR) $(ARCH_DIR) $(KERNEL_DIR)
+KERNEL_C_SRC=$(shell find $(KERNEL_SRC_DIRS) -type f -name '*.c' | sort)
+KERNEL_ASM_SRC=$(filter-out $(ENTRY_SRC),$(shell find $(KERNEL_SRC_DIRS) -type f -name '*.asm' | sort))
 
-MAIN_C_OBJ=$(patsubst $(MAIN_DIR)/%.c,$(OBJ_DIR)/main/%.obj,$(MAIN_C_SRC))
-MAIN_ASM_OBJ=$(patsubst $(MAIN_DIR)/%.asm,$(OBJ_DIR)/main/%.obj,$(MAIN_ASM_SRC))
+KERNEL_C_OBJ=$(patsubst $(CORE_DIR)/%.c,$(OBJ_DIR)/core/%.obj,$(KERNEL_C_SRC))
+KERNEL_ASM_OBJ=$(patsubst $(CORE_DIR)/%.asm,$(OBJ_DIR)/core/%.obj,$(KERNEL_ASM_SRC))
 
-MAIN_OBJ=$(ENTRY_OBJ) $(MAIN_ASM_OBJ) $(MAIN_C_OBJ)
+KERNEL_OBJ=$(ENTRY_OBJ) $(KERNEL_ASM_OBJ) $(KERNEL_C_OBJ)
 
 BOOT_BIN=$(BIN_DIR)/boot.bin
 LOADER_BIN=$(BIN_DIR)/loader.bin
@@ -47,14 +52,14 @@ KERNEL_BIN=$(BIN_DIR)/kernel.bin
 
 LINKER_SCRIPT=$(KERNEL_DIR)/linker.lnk
 
-CONFIG01=core/config/syscnfg1.cfg
-CONFIG01_IMG=$(BIN_DIR)/syscnfg1.cfg
-CONFIG01_RESERVED_SECTORS=7
-CONFIG01_RESERVED_BYTES=$(shell expr $(CONFIG01_RESERVED_SECTORS) \* 512)
+SYSCONFG=$(CORE_DIR)/cfg/sysconfg.cfg
+SYSCONFG_IMG=$(BIN_DIR)/sysconfg.cfg
+SYSCONFG_RESERVED_SECTORS=7
+SYSCONFG_RESERVED_BYTES=$(shell expr $(SYSCONFG_RESERVED_SECTORS) \* 512)
 
 FLOPPY_IMG=$(IMG_DIR)/asos_a02_floppy_b16_fat12.img
 
-.PHONY: all boot loader kernel floppy_image gui cli wtli clean dirs
+.PHONY: all boot loader kernel floppy_image gui cli win clean dirs
 
 all: floppy_image
 
@@ -70,30 +75,30 @@ $(BOOT_BIN): $(BOOT_SRC) | dirs
 $(LOADER_BIN): $(LOADER_SRC) | dirs
 	$(ASM) -f bin $< -o $@
 
-$(KERNEL_BIN): $(MAIN_OBJ) $(LINKER_SCRIPT) | dirs
-	$(LD16) NAME $@ @$(LINKER_SCRIPT) FILE $(ENTRY_OBJ) FILE { $(MAIN_ASM_OBJ) $(MAIN_C_OBJ) }
+$(KERNEL_BIN): $(KERNEL_OBJ) $(LINKER_SCRIPT) | dirs
+	$(LD16) NAME $@ @$(LINKER_SCRIPT) FILE $(ENTRY_OBJ) FILE { $(KERNEL_ASM_OBJ) $(KERNEL_C_OBJ) }
 
-$(CONFIG01_IMG): $(CONFIG01) | dirs
-	test $$(wc -c < $<) -le $(CONFIG01_RESERVED_BYTES)
+$(SYSCONFG_IMG): $(SYSCONFG) | dirs
+	test $$(wc -c < $<) -le $(SYSCONFG_RESERVED_BYTES)
 	cp $< $@
-	truncate -s $(CONFIG01_RESERVED_BYTES) $@
+	truncate -s $(SYSCONFG_RESERVED_BYTES) $@
 
-$(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.c | dirs
+$(OBJ_DIR)/core/%.obj: $(CORE_DIR)/%.c | dirs
 	mkdir -p $(dir $@)
 	$(CC16) $(CFLAGS16) $(INCLUDE_FLAGS) -fo=$@ $<
 
-$(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.asm | dirs
+$(OBJ_DIR)/core/%.obj: $(CORE_DIR)/%.asm | dirs
 	mkdir -p $(dir $@)
 	$(ASM) $(ASMFLAGS16) $< -o $@
 
 floppy_image: $(FLOPPY_IMG)
 
-$(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(CONFIG01_IMG) $(KERNEL_BIN) | dirs
+$(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(SYSCONFG_IMG) $(KERNEL_BIN) | dirs
 	dd if=/dev/zero of=$(FLOPPY_IMG) bs=512 count=2880
 	mkfs.fat -F 12 -R 2 -n "ASOS" $(FLOPPY_IMG)
 	dd if=$(BOOT_BIN) of=$(FLOPPY_IMG) bs=512 count=1 conv=notrunc
 	dd if=$(LOADER_BIN) of=$(FLOPPY_IMG) bs=512 seek=1 conv=notrunc
-	mcopy -i $(FLOPPY_IMG) $(CONFIG01_IMG) ::CONFIG01.TXT
+	mcopy -i $(FLOPPY_IMG) $(SYSCONFG_IMG) ::SYSCONFG.CFG
 	mcopy -i $(FLOPPY_IMG) $(KERNEL_BIN) ::KERNEL.BIN
 
 gui: floppy_image

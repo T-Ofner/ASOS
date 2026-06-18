@@ -3,7 +3,7 @@
 //
 
 #pragma once
-#include "../header/dt.h"
+#include "asos/types.h"
 
 void __cdecl x86_Video_CharTTY(char chr, uint8_t page);
 char __cdecl x86_Keyboard_ReadKey(void);

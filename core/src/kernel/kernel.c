@@ -2,10 +2,10 @@
 // Created by ich on 14 Jun 2026.
 //
 
-#include "../../../../core/src/main/libs/header/io.h"
-#include "../../../../core/src/main/libs/header/str.h"
-#include "../../../../core/src/main/libs/header/dt.h"
-#include "../../../../core/src/main/shell/header/shell.h"
+#include "asos/console.h"
+#include "asos/string.h"
+#include "asos/types.h"
+#include "asos/shell.h"
 
 char* kernelInit = "\n[KERNEL.BIN]  -> INITIALIZING KERNEL.BIN\r\n\n";
 

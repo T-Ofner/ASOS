@@ -2,9 +2,9 @@
 // Created by ich on 18 Jun 2026.
 //
 
-#include "fat12.h"
-#include "../../libs/header/dt.h"
-#include "../../libs/header/io.h"
+#include "fs/fat12.h"
+#include "asos/types.h"
+#include "asos/console.h"
 
 typedef struct {
 

@@ -2,9 +2,9 @@
 // Created by ich on 17 Jun 2026.
 //
 
-#include "../header/io.h"
-#include "../header/x86.h"
-#include "../header/dt.h"
+#include "asos/console.h"
+#include "arch/x86.h"
+#include "asos/types.h"
 
 void putchr(char chr) {
     x86_Video_CharTTY(chr, 0);

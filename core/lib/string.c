@@ -2,7 +2,7 @@
 // Created by ich on 17 Jun 2026.
 //
 
-#include "../header/str.h"
+#include "asos/string.h"
 
 int strcmp(const char* left, const char* right) {
     while (*left && *right && *left == *right) {
