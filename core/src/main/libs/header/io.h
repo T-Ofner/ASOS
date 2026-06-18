@@ -4,7 +4,9 @@
 
 #pragma once
 
+#include "../header/dt.h"
+
 void putchr(char chr);
 void putstr(const char* str);
-
 char getchr(void);
+char* getstr(char* buffer, uint16_t maxLen);

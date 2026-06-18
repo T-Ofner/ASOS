@@ -12,7 +12,7 @@
 #include "../../libs/header/str.h"
 #include "../../commands/header/commands.h"
 
-#define COMMAND_COUNT 4
+#define COMMAND_COUNT 5
 #define COMMAND_NAME_BUFFER_SIZE 16
 
 typedef void (*CommandHandler)(const char* arguments);
@@ -26,10 +26,11 @@ static Command commands[COMMAND_COUNT] = {
     { "ls", command_ls },
     { "mkdir", command_mkdir },
     { "rm", command_rm },
-    { "cd", command_cd }
+    { "cd", command_cd },
+    { "reboot", command_reboot }
 };
 
-static int command_isWhitespace(char chr) {
+static uint8_t command_isWhitespace(char chr) {
     return chr == ' ' || chr == '\t';
 }
 

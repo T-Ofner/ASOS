@@ -47,6 +47,11 @@ KERNEL_BIN=$(BIN_DIR)/kernel.bin
 
 LINKER_SCRIPT=$(KERNEL_DIR)/linker.lnk
 
+CONFIG01=core/config/syscnfg1.cfg
+CONFIG01_IMG=$(BIN_DIR)/syscnfg1.cfg
+CONFIG01_RESERVED_SECTORS=7
+CONFIG01_RESERVED_BYTES=$(shell expr $(CONFIG01_RESERVED_SECTORS) \* 512)
+
 FLOPPY_IMG=$(IMG_DIR)/asos_a02_floppy_b16_fat12.img
 
 .PHONY: all boot loader kernel floppy_image gui cli wtli clean dirs
@@ -68,6 +73,11 @@ $(LOADER_BIN): $(LOADER_SRC) | dirs
 $(KERNEL_BIN): $(MAIN_OBJ) $(LINKER_SCRIPT) | dirs
 	$(LD16) NAME $@ @$(LINKER_SCRIPT) FILE $(ENTRY_OBJ) FILE { $(MAIN_ASM_OBJ) $(MAIN_C_OBJ) }
 
+$(CONFIG01_IMG): $(CONFIG01) | dirs
+	test $$(wc -c < $<) -le $(CONFIG01_RESERVED_BYTES)
+	cp $< $@
+	truncate -s $(CONFIG01_RESERVED_BYTES) $@
+
 $(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.c | dirs
 	mkdir -p $(dir $@)
 	$(CC16) $(CFLAGS16) $(INCLUDE_FLAGS) -fo=$@ $<
@@ -78,11 +88,12 @@ $(OBJ_DIR)/main/%.obj: $(MAIN_DIR)/%.asm | dirs
 
 floppy_image: $(FLOPPY_IMG)
 
-$(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(KERNEL_BIN) | dirs
+$(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(CONFIG01_IMG) $(KERNEL_BIN) | dirs
 	dd if=/dev/zero of=$(FLOPPY_IMG) bs=512 count=2880
 	mkfs.fat -F 12 -R 2 -n "ASOS" $(FLOPPY_IMG)
 	dd if=$(BOOT_BIN) of=$(FLOPPY_IMG) bs=512 count=1 conv=notrunc
 	dd if=$(LOADER_BIN) of=$(FLOPPY_IMG) bs=512 seek=1 conv=notrunc
+	mcopy -i $(FLOPPY_IMG) $(CONFIG01_IMG) ::CONFIG01.TXT
 	mcopy -i $(FLOPPY_IMG) $(KERNEL_BIN) ::KERNEL.BIN
 
 gui: floppy_image
@@ -96,7 +107,7 @@ cli: floppy_image
 		-boot a \
 		-nographic -serial mon:stdio
 
-wtli: floppy_image
+win: floppy_image
 	wt.exe new-tab --title "ASOS QEMU CLI" wsl.exe -d Ubuntu --cd $(CURDIR) -- \
 		$(QEMU) \
 		-drive format=raw,file=$(FLOPPY_IMG),if=floppy \
