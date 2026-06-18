@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "../header/dt.h"
+#include "../header/types.h"
 
 void putchr(char chr);
 void putstr(const char* str);

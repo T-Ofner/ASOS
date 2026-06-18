@@ -10,7 +10,7 @@
 #include "../../libs/header/io.h"
 #include "../../libs/header/dt.h"
 #include "../../libs/header/str.h"
-#include "../../commands/header/commands.h"
+#include "../../../core/src/main/commands/header/commands.h"
 
 #define COMMAND_COUNT 5
 #define COMMAND_NAME_BUFFER_SIZE 16
