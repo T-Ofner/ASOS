@@ -2,10 +2,10 @@
 // Created by ich on 17 Jun 2026.
 //
 
-#include "asos/shell.h"
-#include "asos/command.h"
-#include "asos/console.h"
-#include "asos/types.h"
+#include "../include/asos/shell.h"
+#include "../include/asos/command.h"
+#include "../include/asos/console.h"
+#include "../include/asos/types.h"
 
 #define SHELL_INPUT_BUFFER_SIZE 64
 

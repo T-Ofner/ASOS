@@ -2,7 +2,7 @@
 // Created by ich on 18 Jun 2026.
 //
 
-#include "asos/console.h"
+#include "../../include/asos/console.h"
 
 void command_license(const char* arguments) {
     (void)arguments;

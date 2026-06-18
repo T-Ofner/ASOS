@@ -1,0 +1,94 @@
+Open Watcom Linker Version 2.0 beta Jun 15 2026 05:50:08 (64-bit)
+Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
+Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
+Created on:       26/06/18 21:43:29
+Executable Image: build/bin/kernel.bin
+creating a RAW Binary Image executable
+
+
+                        +------------+
+                        |   Groups   |
+                        +------------+
+
+Group                           Address              Size
+=====                           =======              ====
+
+DGROUP                          00000608             0000054a
+
+
+
+                        +--------------+
+                        |   Segments   |
+                        +--------------+
+
+Segment                Class          Group          Address         Size
+=======                =====          =====          =======         ====
+
+_ENTRY                                AUTO           00000000        00000017
+_TEXT                                 AUTO           00000017        0000007b
+_TEXT                  CODE           AUTO           00000092        00000576
+CONST                  DATA           DGROUP         00000608        0000050d
+CONST2                 DATA           DGROUP         00000b16        00000000
+_DATA                  DATA           DGROUP         00000b16        00000019
+_BSS                   BSS            DGROUP         00000b30        00000022
+
+
+                        +----------------+
+                        |   Memory Map   |
+                        +----------------+
+
+* = unreferenced symbol
++ = symbol only referenced locally
+
+Address        Symbol
+=======        ======
+
+Module: build/obj/core/src/kernel/entry.obj(build/obj/core/src/kernel/entry.obj)
+00000000       _start
+Module: build/obj/core/src/arch/x86/x86.obj(build/obj/core/src/arch/x86/x86.obj)
+00000017       _x86_Video_CharTTY
+0000002a       _x86_Keyboard_ReadKey
+0000002f*      _x86_Disk_ReadSectors
+0000008c       _x86_Reboot
+Module: build/obj/core/commands/fs/cd.obj(build/obj/core/commands/fs/cd.obj)
+00000092       command_cd_
+Module: build/obj/core/commands/fs/ls.obj(build/obj/core/commands/fs/ls.obj)
+000000b0       command_ls_
+Module: build/obj/core/commands/fs/mkdir.obj(build/obj/core/commands/fs/mkdir.obj)
+000000ce       command_mkdir_
+Module: build/obj/core/commands/fs/rm.obj(build/obj/core/commands/fs/rm.obj)
+000000ec       command_rm_
+Module: build/obj/core/commands/misc/license.obj(build/obj/core/commands/misc/license.obj)
+0000010a+      command_license_
+Module: build/obj/core/commands/sys/reboot.obj(build/obj/core/commands/sys/reboot.obj)
+00000128       command_reboot_
+Module: build/obj/core/console/console.obj(build/obj/core/console/console.obj)
+00000143       putchr_
+0000016a       putstr_
+000001a2       getchr_
+000001c0       getstr_
+Module: build/obj/core/lib/string.obj(build/obj/core/lib/string.obj)
+000002a9       strcmp_
+0000030d       strequ_
+Module: build/obj/core/shell/command.obj(build/obj/core/shell/command.obj)
+000003c4       command_execute_
+Module: build/obj/core/shell/shell.obj(build/obj/core/shell/shell.obj)
+00000576       shellInit_
+Module: build/obj/core/src/kernel/kernel.obj(build/obj/core/src/kernel/kernel.obj)
+000005a5       _cstart_
+00000b2a+      _kernelInit
+00000b2c+      _g_PassWordSet
+00000b2d+      _PassWord
+00000b30+      _InputPassWord
+00000b50+      _g_bootDrive
+Warning! W1014: stack segment not found
+
+
+                        +-----------------------+
+                        |   Linker Statistics   |
+                        +-----------------------+
+
+Stack size:  1000 (4096.)
+Memory size:  0b52 (2898.)
+Entry point address: 00000000
+Link time: 00:00.98

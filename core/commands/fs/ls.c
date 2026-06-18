@@ -2,7 +2,7 @@
 // Created by ich on 17 Jun 2026.
 //
 
-#include "asos/console.h"
+#include "../../include/asos/console.h"
 
 void command_ls(const char* arguments) {
     (void)arguments;

@@ -6,11 +6,11 @@
 // ASOS Command Dispatcher
 //
 
-#include "asos/command.h"
-#include "asos/console.h"
-#include "asos/types.h"
-#include "asos/string.h"
-#include "asos/commandlist.h"
+#include "../include/asos/command.h"
+#include "../include/asos/console.h"
+#include "../include/asos/types.h"
+#include "../include/asos/string.h"
+#include "../include/asos/commandlist.h"
 
 #define COMMAND_COUNT 5
 #define COMMAND_NAME_BUFFER_SIZE 16

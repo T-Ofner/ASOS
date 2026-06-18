@@ -2,7 +2,7 @@
 // Created by ich on 18 Jun 2
 //
 
-#include "arch/x86.h"
+#include "../../include/arch/x86.h"
 
 void command_reboot(const char* arguments) {
     (void)arguments;
