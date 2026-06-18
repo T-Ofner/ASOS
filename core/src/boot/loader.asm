@@ -13,13 +13,19 @@ bpb_spt:    equ 0x7C18          ; sectors per track
 bpb_mhc:    equ 0x7C1A          ; magnetic head count
 ebr_bdn:    equ 0x7C24          ; BIOS drive number: 0x00 = floppy, 0x80 = HDD
 
+DIR_BUFFER:     equ 0x0500
+ROOT_LBA:       equ 20          ; reserved sectors + FATs = 2 + 2 * 9
+ROOT_SECTORS:   equ 14          ; 224 entries * 32 / 512
+DATA_LBA:       equ 34          ; first data sector, cluster 2
+KERNEL_SEG:     equ 0x1000
+
 main:
 
     cli
 
     xor ax, ax
-
     mov ds, ax
+    mov es, ax
 
     mov ax, 0x9000
     mov ss, ax
@@ -31,21 +37,95 @@ main:
     mov si, loadermsg
     call puts
 
-    mov ax, 0x1000
+    mov ax, ROOT_LBA
+    mov cx, ROOT_SECTORS
+    mov bx, DIR_BUFFER
+    call read
+
+    call findKernel
+
+    cmp word [kernelSize + 2], 0
+    jne kernelError
+
+    mov ax, [kernelSize]
+    add ax, 511
+    jc kernelError
+
+    mov cl, 9
+    shr ax, cl
+    or ax, ax
+    jz kernelError
+
+    mov cx, ax
+
+    mov ax, [kernelCluster]
+    cmp ax, 2
+    jb kernelError
+
+    sub ax, 2
+    add ax, DATA_LBA
+
+    push ax
+
+    mov ax, KERNEL_SEG
     mov es, ax
     xor bx, bx
 
-    mov ax, 34
-    mov cx, 32
+    pop ax
     call read
 
-    jmp 0x1000:0x0000
+    jmp KERNEL_SEG:0x0000
+
+findKernel:
+
+    mov di, DIR_BUFFER
+    mov dx, 224
+
+    .next:
+
+        cmp byte [di], 0
+        je kernelError
+
+        cmp byte [di], 0xE5
+        je .skip
+
+        cmp byte [di + 11], 0x0F
+        je .skip
+
+        push di
+        push dx
+
+        mov si, kernelName
+        mov cx, 11
+        repe cmpsb
+
+        pop dx
+        pop di
+
+        je .found
+
+    .skip:
+
+        add di, 32
+        dec dx
+        jnz .next
+
+        jmp kernelError
+
+    .found:
+
+        mov ax, [di + 26]
+        mov [kernelCluster], ax
+
+        mov ax, [di + 28]
+        mov [kernelSize], ax
+
+        mov ax, [di + 30]
+        mov [kernelSize + 2], ax
+
+        ret
 
 puts:
-
-    push si
-    push ax
-    push bx
 
     .loop:
 
@@ -60,9 +140,7 @@ puts:
         jmp .loop
 
     .done:
-        pop bx
-        pop ax
-        pop si
+
         ret
 
 read:
@@ -90,6 +168,7 @@ read:
         jnz .retry
 
     .readFail:
+
         jmp diskError
 
     .done:
@@ -100,6 +179,7 @@ read:
 diskReset:
 
     pusha
+
     mov ah, 0
     mov dl, [ebr_bdn]
     stc
@@ -107,7 +187,6 @@ diskReset:
     jc .fail
 
     popa
-
     ret
 
     .fail:
@@ -133,14 +212,9 @@ lba_to_chs:
     or cl, ah
 
     mov dl, [ebr_bdn]
+
     pop ax
     ret
-
-halt:
-
-    cli
-    hlt
-    jmp halt
 
 pressToReboot:
 
@@ -159,7 +233,20 @@ diskError:
 
     jmp pressToReboot
 
-loadermsg:          db '[LOADER.BIN]  -> LOADING KERNEL.BIN', 0x0D, 0x0A, 0x00
-msg_pressToReboot:  db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
+kernelError:
 
+    mov si, err_kernelError
+    call puts
+
+    jmp pressToReboot
+
+kernelName:         db 'KERNEL  BIN'
+
+kernelCluster:      dw 0
+kernelSize:         dd 0
+
+loadermsg:          db '[LOADER.BIN]  -> LOADING KERNEL.BIN', 0x0D, 0x0A, 0x00
+
+msg_pressToReboot:  db 0x0A, 0x0A, 'Press any key to reboot.', 0x0D, 0x0A, 0x00
 err_diskError:      db '[LOADER.BIN]  -> ERROR: DISK ERROR', 0x0D, 0x0A, 0x00
+err_kernelError:    db '[LOADER.BIN]  -> ERROR: KERNEL.BIN: INVALID', 0x0D, 0x0A, 0x00

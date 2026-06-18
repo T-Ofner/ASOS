@@ -21,3 +21,5 @@ char getchr(void) {
     chr = x86_Keyboard_ReadKey();
     return chr;
 }
+
+// TODO: implement printf()

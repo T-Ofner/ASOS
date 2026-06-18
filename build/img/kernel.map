@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Jun 15 2026 05:50:08 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/06/17 22:39:40
+Created on:       26/06/18 07:43:29
 Executable Image: build/bin/kernel.bin
 creating a RAW Binary Image executable
 
@@ -13,7 +13,7 @@ creating a RAW Binary Image executable
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          000004a6             0000016e
+DGROUP                          0000044c             000000b0
 
 
 
@@ -26,11 +26,11 @@ Segment                Class          Group          Address         Size
 
 _ENTRY                                AUTO           00000000        00000017
 _TEXT                                 AUTO           00000017        00000018
-_TEXT                  CODE           AUTO           0000002f        00000476
-CONST                  DATA           DGROUP         000004a6        0000014e
-CONST2                 DATA           DGROUP         000005f4        00000000
-_DATA                  DATA           DGROUP         000005f4        0000001e
-_BSS                   BSS            DGROUP         00000612        00000002
+_TEXT                  CODE           AUTO           0000002f        0000041c
+CONST                  DATA           DGROUP         0000044c        0000009c
+CONST2                 DATA           DGROUP         000004e8        00000000
+_DATA                  DATA           DGROUP         000004e8        00000012
+_BSS                   BSS            DGROUP         000004fa        00000002
 
 
                         +----------------+
@@ -56,27 +56,21 @@ Module: build/obj/main/commands/fs/mkdir.obj(build/obj/main/commands/fs/mkdir.ob
 0000006b       command_mkdir_
 Module: build/obj/main/commands/fs/rm.obj(build/obj/main/commands/fs/rm.obj)
 00000089       command_rm_
-Module: build/obj/main/commands/misc/7_1.obj(build/obj/main/commands/misc/7_1.obj)
-000000a7       command_7_1_
-Module: build/obj/main/commands/misc/linke.obj(build/obj/main/commands/misc/linke.obj)
-000000c5       command_linke_
-Module: build/obj/main/commands/misc/weidel.obj(build/obj/main/commands/misc/weidel.obj)
-000000e3       command_weidel_
 Module: build/obj/main/kernel/kernel.obj(build/obj/main/kernel/kernel.obj)
-00000101       _cstart_
-000005f4+      _kernelInit
-00000612+      _g_bootDrive
+000000a7       _cstart_
+000004e8+      _kernelInit
+000004fa+      _g_bootDrive
 Module: build/obj/main/libs/source/io.obj(build/obj/main/libs/source/io.obj)
-00000124       putchr_
-0000014b       putstr_
-00000183       getchr_
+000000ca       putchr_
+000000f1       putstr_
+00000129       getchr_
 Module: build/obj/main/libs/source/str.obj(build/obj/main/libs/source/str.obj)
-000001a7+      strcmp_
-0000020b       strequ_
+0000014d+      strcmp_
+000001b1       strequ_
 Module: build/obj/main/shell/source/command.obj(build/obj/main/shell/source/command.obj)
-000002c4       command_execute_
+0000026a       command_execute_
 Module: build/obj/main/shell/source/shell.obj(build/obj/main/shell/source/shell.obj)
-00000476       shellInit_
+0000041c       shellInit_
 Warning! W1014: stack segment not found
 
 
@@ -85,6 +79,6 @@ Warning! W1014: stack segment not found
                         +-----------------------+
 
 Stack size:  1000 (4096.)
-Memory size:  0614 (1556.)
+Memory size:  04fc (1276.)
 Entry point address: 00000000
-Link time: 00:00.18
+Link time: 00:00.71
