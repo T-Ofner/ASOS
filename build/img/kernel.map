@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Jun 15 2026 05:50:08 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/06/22 21:00:06
+Created on:       26/06/22 23:17:27
 Executable Image: build/bin/kernel.bin
 creating a RAW Binary Image executable
 
@@ -13,7 +13,7 @@ creating a RAW Binary Image executable
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          000008ac             00000622
+DGROUP                          00001590             00000c9a
 
 
 
@@ -26,11 +26,11 @@ Segment                Class          Group          Address         Size
 
 _ENTRY                                AUTO           00000000        00000017
 _TEXT                                 AUTO           00000017        0000007f
-_TEXT                  CODE           AUTO           00000096        00000815
-CONST                  DATA           DGROUP         000008ac        000005dc
-CONST2                 DATA           DGROUP         00000e88        00000000
-_DATA                  DATA           DGROUP         00000e88        00000023
-_BSS                   BSS            DGROUP         00000eac        00000022
+_TEXT                  CODE           AUTO           00000096        000014f9
+CONST                  DATA           DGROUP         00001590        0000060e
+CONST2                 DATA           DGROUP         00001b9e        00000000
+_DATA                  DATA           DGROUP         00001b9e        0000002b
+_BSS                   BSS            DGROUP         00001bca        00000660
 
 
                         +----------------+
@@ -48,7 +48,7 @@ Module: build/obj/core/src/kernel/entry.obj(build/obj/core/src/kernel/entry.obj)
 Module: build/obj/core/src/arch/x86/x86.obj(build/obj/core/src/arch/x86/x86.obj)
 00000017       _x86_Video_CharTTY
 0000002a       _x86_Keyboard_ReadKey
-0000002f*      _x86_Disk_ReadSectors
+0000002f       _x86_Disk_ReadSectors
 0000008c       _x86_Reboot
 00000092       _x86_Lock
 Module: build/obj/core/console/commands/fs/cd.obj(build/obj/core/console/commands/fs/cd.obj)
@@ -56,43 +56,48 @@ Module: build/obj/core/console/commands/fs/cd.obj(build/obj/core/console/command
 Module: build/obj/core/console/commands/fs/edit.obj(build/obj/core/console/commands/fs/edit.obj)
 000000b4       command_edit_
 Module: build/obj/core/console/commands/fs/ls.obj(build/obj/core/console/commands/fs/ls.obj)
-000000d2       command_ls_
+000001ae       command_ls_
 Module: build/obj/core/console/commands/fs/mkdir.obj(build/obj/core/console/commands/fs/mkdir.obj)
-000000f0       command_mkdir_
+00000278       command_mkdir_
 Module: build/obj/core/console/commands/fs/rm.obj(build/obj/core/console/commands/fs/rm.obj)
-0000010e       command_rm_
+00000296       command_rm_
 Module: build/obj/core/console/commands/misc/license.obj(build/obj/core/console/commands/misc/license.obj)
-0000012c+      command_license_
+000002b4+      command_license_
 Module: build/obj/core/console/commands/sys/lock.obj(build/obj/core/console/commands/sys/lock.obj)
-0000014a       command_lock_
+000002d2       command_lock_
 Module: build/obj/core/console/commands/sys/reboot.obj(build/obj/core/console/commands/sys/reboot.obj)
-0000016a       command_reboot_
+000002f2       command_reboot_
 Module: build/obj/core/console/console.obj(build/obj/core/console/console.obj)
-00000185       putchr_
-000001ac       putstr_
-000001e4       getchr_
-00000202       getstr_
+0000030d       putchr_
+00000334       putstr_
+0000036c       getchr_
+0000038a       getstr_
 Module: build/obj/core/console/shell/command.obj(build/obj/core/console/shell/command.obj)
-00000377       command_execute_
+000004ff       command_execute_
 Module: build/obj/core/console/shell/shell.obj(build/obj/core/console/shell/shell.obj)
-00000569       shellInit_
+000006f1       shellInit_
 Module: build/obj/core/lib/mem.obj(build/obj/core/lib/mem.obj)
-00000598+      memcpy_
-000005f2+      memset_
-00000641+      memcmp_
-000006b7+      memmov_
+00000720       memcpy_
+0000077a+      memset_
+000007c9+      memcmp_
+0000083f+      memmov_
 Module: build/obj/core/lib/string.obj(build/obj/core/lib/string.obj)
-000006d9       strcmp_
-0000073d       strequ_
-0000077d+      strlen_
+00000861       strcmp_
+000008c5       strequ_
+00000905+      strlen_
 Module: build/obj/core/src/kernel/kernel.obj(build/obj/core/src/kernel/kernel.obj)
-000007bf       _cstart_
-00000ea4+      _kernelInit
-00000eac+      _g_bootDrive
+00000947       _cstart_
+00001bca       _g_bootDrive
 Module: build/obj/core/src/kernel/kernelpw.obj(build/obj/core/src/kernel/kernelpw.obj)
-00000ea6+      _g_PassWordSet
-00000ea7       _g_SystemLocked
-000007e5       kernelPasswordPrompt_
+00001bba+      _g_PassWordSet
+00001bbb       _g_SystemLocked
+0000096d       kernelPasswordPrompt_
+Module: build/obj/core/src/main/fs/fat12.obj(build/obj/core/src/main/fs/fat12.obj)
+00000f1a       fat12Init_
+00001006+      fat12FindFile_
+0000112c+      fat12ReadFile_
+00001351       fat12ReadRootEntry_
+00001469       fat12FormatName_
 Warning! W1014: stack segment not found
 
 
@@ -101,6 +106,6 @@ Warning! W1014: stack segment not found
                         +-----------------------+
 
 Stack size:  1000 (4096.)
-Memory size:  0ece (3790.)
+Memory size:  222a (8746.)
 Entry point address: 00000000
-Link time: 00:00.18
+Link time: 00:00.03
