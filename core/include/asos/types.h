@@ -1,5 +1,5 @@
 //
-// Created by ich on 16 Jun 2026.
+// Created by ich on 16 Jun 2026
 //
 
 #pragma once
@@ -14,3 +14,6 @@ typedef long long int64_t;
 typedef unsigned long long uint64_t;
 
 typedef char bool_t;
+
+#define FALSE 0
+#define TRUE 1

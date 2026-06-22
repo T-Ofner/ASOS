@@ -1,12 +1,13 @@
 //
-// Created by ich on 17 Jun 2026.
+// Created by ich on 17 Jun 2026
 //
 
 #pragma once
 
-#include "asos/types.h"
+#include "types.h"
+#include "../asos/types.h"
 
 void putchr(char chr);
 void putstr(const char* str);
 char getchr(void);
-char* getstr(char* buffer, uint16_t maxLen);
+char* getstr(char* buffer, uint16_t maxLen, bool_t isProtected);

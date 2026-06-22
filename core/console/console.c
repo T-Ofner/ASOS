@@ -1,5 +1,5 @@
 //
-// Created by ich on 17 Jun 2026.
+// Created by ich on 17 Jun 2026
 //
 
 #include "../include/asos/console.h"
@@ -21,16 +21,15 @@ char getchr(void) {
     return x86_Keyboard_ReadKey();
 }
 
-char* getstr(char* buffer, uint16_t maxLen) {
+char* getstr(char* buffer, uint16_t maxLen, bool_t isProtected) {
     uint16_t i = 0;
-    char chr;
 
     if (!buffer || maxLen == 0) {
         return buffer;
     }
 
     while (1) {
-        chr = getchr();
+        char chr = getchr();
 
         if (chr == '\r' || chr == '\n') {
             putstr("\r\n");
@@ -53,13 +52,12 @@ char* getstr(char* buffer, uint16_t maxLen) {
             continue;
         }
 
-        // Leave space for null terminator
         if (i < maxLen - 1) {
             buffer[i] = chr;
             i++;
 
-            // Echo typed character
-            putchr(chr);
+            if (isProtected) {putchr('*');}
+            else {putchr(chr);}
         }
     }
 

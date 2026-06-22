@@ -1,5 +1,5 @@
 //
-// Created by ich on 17 Jun 2026.
+// Created by ich on 17 Jun 2026
 //
 
 #pragma once

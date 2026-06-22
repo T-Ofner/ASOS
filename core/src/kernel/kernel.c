@@ -1,37 +1,20 @@
 //
-// Created by ich on 14 Jun 2026.
+// Created by ich on 14 Jun 2026
 //
 
 #include "../../include/asos/console.h"
-#include "../../include/asos/string.h"
-#include "../../include/asos/types.h"
 #include "../../include/asos/shell.h"
+#include "../../include/asos/kernel.h"
+#include "../../include/asos/kernelpw.h"
 
 char* kernelInit = "\n[KERNEL.BIN]  -> INITIALIZING KERNEL.BIN\r\n\n";
 
-bool_t g_PassWordSet = 0;
-char* PassWord = "1234";
-char InputPassWord[32];
-
 uint16_t g_bootDrive;
 
-void __cdecl cstart_(uint16_t bootDrive) {
+void __cdecl cstart_(const uint16_t bootDrive) {
+    kernelPasswordPrompt();
 
-    if (!g_PassWordSet) {
-        putstr("\nEnter the system password: ");
-        getstr(InputPassWord, sizeof(InputPassWord));
-
-        if (strcmp(InputPassWord, PassWord) == 0) {
-            g_PassWordSet = 1;
-            goto PW_SUCCESS;
-        } else {
-            putstr("Wrong password.\r\n");
-            for (;;) {}
-        }
-    }
-
-    PW_SUCCESS:
-        g_bootDrive = bootDrive;
+    g_bootDrive = bootDrive;
 
     putstr(kernelInit);
 

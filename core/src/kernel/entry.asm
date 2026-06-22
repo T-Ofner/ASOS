@@ -1,5 +1,5 @@
 ;
-; Created by ich on 16 Jun 2026.
+; Created by ich on 16 Jun 2026
 ;
 
 bits 16

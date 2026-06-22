@@ -21,12 +21,10 @@ OBJ_DIR=$(BUILD_DIR)/obj
 
 BOOT_DIR=$(CORE_DIR)/src/boot
 KERNEL_DIR=$(CORE_DIR)/src/kernel
+KERNEL_MAIN_DIR=$(CORE_DIR)/src/main
 ARCH_DIR=$(CORE_DIR)/src/arch
-COMMANDS_DIR=$(CORE_DIR)/commands
 CONSOLE_DIR=$(CORE_DIR)/console
-FS_DIR=$(CORE_DIR)/fs
 LIB_DIR=$(CORE_DIR)/lib
-SHELL_DIR=$(CORE_DIR)/shell
 INCLUDE_DIR=$(CORE_DIR)/include
 
 BOOT_SRC=$(BOOT_DIR)/boot.asm
@@ -37,7 +35,7 @@ ENTRY_OBJ=$(OBJ_DIR)/core/src/kernel/entry.obj
 
 INCLUDE_FLAGS=-i=$(INCLUDE_DIR)
 
-KERNEL_SRC_DIRS=$(COMMANDS_DIR) $(CONSOLE_DIR) $(FS_DIR) $(LIB_DIR) $(SHELL_DIR) $(ARCH_DIR) $(KERNEL_DIR)
+KERNEL_SRC_DIRS=$(CONSOLE_DIR) $(LIB_DIR) $(ARCH_DIR) $(KERNEL_DIR) $(KERNEL_MAIN_DIR)
 KERNEL_C_SRC=$(shell find $(KERNEL_SRC_DIRS) -type f -name '*.c' | sort)
 KERNEL_ASM_SRC=$(filter-out $(ENTRY_SRC),$(shell find $(KERNEL_SRC_DIRS) -type f -name '*.asm' | sort))
 

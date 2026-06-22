@@ -1,5 +1,5 @@
 ;
-; Created by ich on 17 Jun 2026.
+; Created by ich on 17 Jun 2026
 ;
 
 bits 16
@@ -10,6 +10,7 @@ global _x86_Video_CharTTY
 global _x86_Keyboard_ReadKey
 global _x86_Disk_ReadSectors
 global _x86_Reboot
+global _x86_Lock
 
 _x86_Video_CharTTY:
 
@@ -63,10 +64,10 @@ _x86_Disk_ReadSectors:
     shl ah, 6
     or cl, ah
 
-    mov bx, [bp + 10]
     push ds
     pop es
 
+    mov bx, [bp + 10]
     mov ah, 02h
     mov al, [bp + 8]
     mov dl, [bp + 4]
@@ -77,7 +78,7 @@ _x86_Disk_ReadSectors:
     pusha
     stc
     int 13h
-    jnc .done
+    jnc .success
 
     popa
 
@@ -92,14 +93,14 @@ _x86_Disk_ReadSectors:
     jnz .retry
 
     xor ax, ax
-    jmp .return
+    jmp .done
 
-.done:
+.success:
 
     popa
     mov ax, 1
 
-.return:
+.done:
 
     pop es
     pop di
@@ -116,3 +117,9 @@ _x86_Reboot:
 
     cli
     jmp 0xFFFF:0x0000
+
+_x86_Lock:
+
+    cli
+    hlt
+    jmp _x86_Lock
