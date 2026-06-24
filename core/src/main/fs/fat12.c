@@ -5,6 +5,7 @@
 #include "../../../include/fs/fat12.h"
 #include "../../../include/asos/types.h"
 #include "../../../include/asos/mem.h"
+#include "../../../include/asos/string.h"
 #include "../../../include/arch/x86.h"
 
 enum {
@@ -59,24 +60,8 @@ static uint8_t sectorBuffer[fat12SectorSize];
 static uint8_t fatSectorBuffer[fat12SectorSize];
 static uint8_t fatNextSectorBuffer[fat12SectorSize];
 
-static char fat12ToUpper(char chr) {
-    if (chr >= 'a' && chr <= 'z') {
-        return chr - ('a' - 'A');
-    }
-
-    return chr;
-}
-
 static bool_t fat12IsValidNameChar(char chr) {
-    if (chr >= 'A' && chr <= 'Z') {
-        return TRUE;
-    }
-
-    if (chr >= 'a' && chr <= 'z') {
-        return TRUE;
-    }
-
-    if (chr >= '0' && chr <= '9') {
+    if (strisalnum(chr)) {
         return TRUE;
     }
 
@@ -147,7 +132,7 @@ static bool_t fat12Make83Name(const char* filename, uint8_t* outName) {
             return FALSE;
         }
 
-        chr = fat12ToUpper(chr);
+        chr = strupperchar(chr);
 
         if (inExtension) {
             if (extensionIndex >= 3) {

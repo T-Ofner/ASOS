@@ -12,8 +12,12 @@ uint16_t g_bootDrive;
 void __cdecl cstart_(const uint16_t bootDrive) { kernelPasswordPrompt(); putchr('\n');
     g_bootDrive = bootDrive;
 
+
+
+
     shellInit();
 
+    putstr("\r\nERROR.\r\n");
     for (;;) {
     }
 }

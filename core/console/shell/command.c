@@ -29,18 +29,6 @@ static Command commands[COMMAND_COUNT] = {
     {"rm", command_rm}
 };
 
-static uint8_t command_isWhitespace(char chr) {
-    return chr == ' ' || chr == '\t';
-}
-
-static const char* command_skipWhitespace(const char* str) {
-    while (command_isWhitespace(*str)) {
-        str++;
-    }
-
-    return str;
-}
-
 void command_execute(const char* input) {
 
     char commandName[COMMAND_NAME_BUFFER_SIZE];
@@ -50,7 +38,7 @@ void command_execute(const char* input) {
     uint16_t commandIndex;
     uint8_t commandNameTooLong;
 
-    cursor = command_skipWhitespace(input);
+    cursor = strskipwhitespace(input);
 
     if (*cursor == 0) {
         return;
@@ -59,7 +47,7 @@ void command_execute(const char* input) {
     index = 0;
     commandNameTooLong = 0;
 
-    while (*cursor && !command_isWhitespace(*cursor)) {
+    while (*cursor && !striswhitespace(*cursor)) {
         if (index < COMMAND_NAME_BUFFER_SIZE - 1) {
             commandName[index] = *cursor;
             index++;
@@ -71,7 +59,7 @@ void command_execute(const char* input) {
     }
 
     commandName[index] = 0;
-    arguments = command_skipWhitespace(cursor);
+    arguments = strskipwhitespace(cursor);
 
     if (commandNameTooLong) {
         goto error;

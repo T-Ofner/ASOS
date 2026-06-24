@@ -5,6 +5,7 @@
 #include "../include/asos/console.h"
 #include "../include/arch/x86.h"
 #include "../include/asos/types.h"
+#include "../include/asos/string.h"
 
 void putchr(char chr) {
     x86_Video_CharTTY(chr, 0);
@@ -48,7 +49,7 @@ char* getstr(char* buffer, uint16_t maxLen, bool_t isProtected) {
             continue;
         }
 
-        if (chr < 32 || chr > 126) {
+        if (!strisprintable(chr)) {
             continue;
         }
 
@@ -56,8 +57,9 @@ char* getstr(char* buffer, uint16_t maxLen, bool_t isProtected) {
             buffer[i] = chr;
             i++;
 
-            if (isProtected) {putchr('*');}
-            else {putchr(chr);}
+            if (isProtected) {
+                putchr('*');
+            } else {putchr(chr);}
         }
     }
 

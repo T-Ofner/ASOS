@@ -6,6 +6,7 @@
 #include "../../include/asos/command.h"
 #include "../../include/asos/console.h"
 #include "../../include/asos/types.h"
+#include "../../include/asos/string.h"
 
 #define SHELL_INPUT_BUFFER_SIZE 64
 
@@ -37,8 +38,7 @@ static void shell_readLine(char* buffer, uint16_t maxLength) {
             continue;
         }
 
-        // 32-126 = printable ASCII chars
-        if (chr >= 32 && chr <= 126) {
+        if (strisprintable(chr)) {
             if (index < maxLength - 1) {
                 buffer[index] = chr;
                 index++;

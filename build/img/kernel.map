@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Jun 15 2026 05:50:08 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/06/22 23:17:27
+Created on:       26/06/24 20:27:37
 Executable Image: build/bin/kernel.bin
 creating a RAW Binary Image executable
 
@@ -13,7 +13,7 @@ creating a RAW Binary Image executable
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          00001590             00000c9a
+DGROUP                          000019d0             00000cb6
 
 
 
@@ -26,11 +26,11 @@ Segment                Class          Group          Address         Size
 
 _ENTRY                                AUTO           00000000        00000017
 _TEXT                                 AUTO           00000017        0000007f
-_TEXT                  CODE           AUTO           00000096        000014f9
-CONST                  DATA           DGROUP         00001590        0000060e
-CONST2                 DATA           DGROUP         00001b9e        00000000
-_DATA                  DATA           DGROUP         00001b9e        0000002b
-_BSS                   BSS            DGROUP         00001bca        00000660
+_TEXT                  CODE           AUTO           00000096        00001939
+CONST                  DATA           DGROUP         000019d0        0000062a
+CONST2                 DATA           DGROUP         00001ffa        00000000
+_DATA                  DATA           DGROUP         00001ffa        0000002b
+_BSS                   BSS            DGROUP         00002026        00000660
 
 
                         +----------------+
@@ -56,48 +56,59 @@ Module: build/obj/core/console/commands/fs/cd.obj(build/obj/core/console/command
 Module: build/obj/core/console/commands/fs/edit.obj(build/obj/core/console/commands/fs/edit.obj)
 000000b4       command_edit_
 Module: build/obj/core/console/commands/fs/ls.obj(build/obj/core/console/commands/fs/ls.obj)
-000001ae       command_ls_
+0000020a       command_ls_
 Module: build/obj/core/console/commands/fs/mkdir.obj(build/obj/core/console/commands/fs/mkdir.obj)
-00000278       command_mkdir_
+0000030f       command_mkdir_
 Module: build/obj/core/console/commands/fs/rm.obj(build/obj/core/console/commands/fs/rm.obj)
-00000296       command_rm_
+0000032d       command_rm_
 Module: build/obj/core/console/commands/misc/license.obj(build/obj/core/console/commands/misc/license.obj)
-000002b4+      command_license_
+0000034b+      command_license_
 Module: build/obj/core/console/commands/sys/lock.obj(build/obj/core/console/commands/sys/lock.obj)
-000002d2       command_lock_
+00000369       command_lock_
 Module: build/obj/core/console/commands/sys/reboot.obj(build/obj/core/console/commands/sys/reboot.obj)
-000002f2       command_reboot_
+00000389       command_reboot_
 Module: build/obj/core/console/console.obj(build/obj/core/console/console.obj)
-0000030d       putchr_
-00000334       putstr_
-0000036c       getchr_
-0000038a       getstr_
+000003a4       putchr_
+000003cb       putstr_
+00000403       getchr_
+00000421       getstr_
 Module: build/obj/core/console/shell/command.obj(build/obj/core/console/shell/command.obj)
-000004ff       command_execute_
+0000051f       command_execute_
 Module: build/obj/core/console/shell/shell.obj(build/obj/core/console/shell/shell.obj)
-000006f1       shellInit_
+0000070e       shellInit_
 Module: build/obj/core/lib/mem.obj(build/obj/core/lib/mem.obj)
-00000720       memcpy_
-0000077a+      memset_
-000007c9+      memcmp_
-0000083f+      memmov_
+0000073d       memcpy_
+00000797+      memset_
+000007e6+      memcmp_
+0000085c+      memmov_
 Module: build/obj/core/lib/string.obj(build/obj/core/lib/string.obj)
-00000861       strcmp_
-000008c5       strequ_
-00000905+      strlen_
+0000087e       strcmp_
+000008e2       strequ_
+00000922+      strlen_
+00000975       striswhitespace_
+000009af       strisprintable_
+000009ed+      strisdigit_
+00000a2b+      strisalpha_
+00000a82       strisalnum_
+00000ac9       strupperchar_
+00000b09       strskipwhitespace_
+00000b57+      strtokenstrequ_
+00000beb       strcontainstoken_
+00000c9d       strcopytoken_
+00000d23       strappendtoken_
 Module: build/obj/core/src/kernel/kernel.obj(build/obj/core/src/kernel/kernel.obj)
-00000947       _cstart_
-00001bca       _g_bootDrive
+00000df5       _cstart_
+00002026       _g_bootDrive
 Module: build/obj/core/src/kernel/kernelpw.obj(build/obj/core/src/kernel/kernelpw.obj)
-00001bba+      _g_PassWordSet
-00001bbb       _g_SystemLocked
-0000096d       kernelPasswordPrompt_
+00002016+      _g_PassWordSet
+00002017       _g_SystemLocked
+00000e21       kernelPasswordPrompt_
 Module: build/obj/core/src/main/fs/fat12.obj(build/obj/core/src/main/fs/fat12.obj)
-00000f1a       fat12Init_
-00001006+      fat12FindFile_
-0000112c+      fat12ReadFile_
-00001351       fat12ReadRootEntry_
-00001469       fat12FormatName_
+0000135a       fat12Init_
+00001446+      fat12FindFile_
+0000156c+      fat12ReadFile_
+00001791       fat12ReadRootEntry_
+000018a9       fat12FormatName_
 Warning! W1014: stack segment not found
 
 
@@ -106,6 +117,6 @@ Warning! W1014: stack segment not found
                         +-----------------------+
 
 Stack size:  1000 (4096.)
-Memory size:  222a (8746.)
+Memory size:  2686 (9862.)
 Entry point address: 00000000
-Link time: 00:00.03
+Link time: 00:00.67
