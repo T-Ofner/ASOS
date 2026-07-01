@@ -11,7 +11,7 @@ CC16?=/home/ich/opt/watcom/binl64/wcc
 LD16?=/home/ich/opt/watcom/binl64/wlink
 
 ASMFLAGS16?=-f obj
-CFLAGS16?=-0 -d3 -s -ms -zl -zq
+CFLAGS16?=-0 -d3 -s -ms -zl -zq -za99 -fi=core/include/misc/types.h
 
 CORE_DIR=core
 BUILD_DIR=build
@@ -23,8 +23,9 @@ BOOT_DIR=$(CORE_DIR)/src/boot
 KERNEL_DIR=$(CORE_DIR)/src/kernel
 KERNEL_MAIN_DIR=$(CORE_DIR)/src/main
 ARCH_DIR=$(CORE_DIR)/src/arch
-CONSOLE_DIR=$(CORE_DIR)/console
-LIB_DIR=$(CORE_DIR)/lib
+LIBC_DIR=$(CORE_DIR)/libc
+CFG_DIR=$(CORE_DIR)/src/sys/cfg
+SYS_DIR=$(CORE_DIR)/sys
 INCLUDE_DIR=$(CORE_DIR)/include
 
 BOOT_SRC=$(BOOT_DIR)/boot.asm
@@ -35,7 +36,8 @@ ENTRY_OBJ=$(OBJ_DIR)/core/src/kernel/entry.obj
 
 INCLUDE_FLAGS=-i=$(INCLUDE_DIR)
 
-KERNEL_SRC_DIRS=$(CONSOLE_DIR) $(LIB_DIR) $(ARCH_DIR) $(KERNEL_DIR) $(KERNEL_MAIN_DIR)
+KERNEL_SRC_DIRS=$(wildcard $(LIBC_DIR) $(ARCH_DIR) $(KERNEL_DIR) $(KERNEL_MAIN_DIR) $(SYS_DIR))
+
 KERNEL_C_SRC=$(shell find $(KERNEL_SRC_DIRS) -type f -name '*.c' | sort)
 KERNEL_ASM_SRC=$(filter-out $(ENTRY_SRC),$(shell find $(KERNEL_SRC_DIRS) -type f -name '*.asm' | sort))
 
@@ -50,7 +52,7 @@ KERNEL_BIN=$(BIN_DIR)/kernel.bin
 
 LINKER_SCRIPT=$(KERNEL_DIR)/linker.lnk
 
-SYSCONFG=$(CORE_DIR)/cfg/sysconfg.cfg
+SYSCONFG=$(CFG_DIR)/sysconfg.cfg
 SYSCONFG_IMG=$(BIN_DIR)/sysconfg.cfg
 SYSCONFG_RESERVED_SECTORS=7
 SYSCONFG_RESERVED_BYTES=$(shell expr $(SYSCONFG_RESERVED_SECTORS) \* 512)
@@ -69,9 +71,11 @@ kernel: $(KERNEL_BIN)
 
 $(BOOT_BIN): $(BOOT_SRC) | dirs
 	$(ASM) -f bin $< -o $@
+	test $$(wc -c < $@) -eq 512
 
 $(LOADER_BIN): $(LOADER_SRC) | dirs
 	$(ASM) -f bin $< -o $@
+	test $$(wc -c < $@) -le 512
 
 $(KERNEL_BIN): $(KERNEL_OBJ) $(LINKER_SCRIPT) | dirs
 	$(LD16) NAME $@ @$(LINKER_SCRIPT) FILE $(ENTRY_OBJ) FILE { $(KERNEL_ASM_OBJ) $(KERNEL_C_OBJ) }
@@ -93,7 +97,7 @@ floppy_image: $(FLOPPY_IMG)
 
 $(FLOPPY_IMG): $(BOOT_BIN) $(LOADER_BIN) $(SYSCONFG_IMG) $(KERNEL_BIN) | dirs
 	dd if=/dev/zero of=$(FLOPPY_IMG) bs=512 count=2880
-	mkfs.fat -F 12 -R 2 -n "ASOS" $(FLOPPY_IMG)
+	mkfs.fat -F 12 -S 512 -s 1 -r 224 -R 2 -n "ASOS" $(FLOPPY_IMG)
 	dd if=$(BOOT_BIN) of=$(FLOPPY_IMG) bs=512 count=1 conv=notrunc
 	dd if=$(LOADER_BIN) of=$(FLOPPY_IMG) bs=512 seek=1 conv=notrunc
 	mcopy -i $(FLOPPY_IMG) $(SYSCONFG_IMG) ::SYSCONFG.CFG
